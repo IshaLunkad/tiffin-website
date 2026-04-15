@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Order Success</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;500;600&display=swap" rel="stylesheet">
+
+<style>
+* {
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+  font-family:'Poppins', sans-serif;
+}
+
+body {
+  height:100vh;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  background: linear-gradient(to right, #ff9a9e, #fad0c4);
+  text-align:center;
+  overflow:hidden;
+}
+
+.box {
+  background:white;
+  padding:40px;
+  border-radius:15px;
+  box-shadow:0 10px 30px rgba(0,0,0,0.2);
+  animation: pop 0.6s ease;
+  width:350px;
+  position:relative;
+  z-index:2;
+}
+
+h1 {
+  color:#28a745;
+}
+
+p {
+  font-size:15px;
+  margin:8px 0;
+  color:#555;
+}
+
+button {
+  margin-top:20px;
+  padding:12px 25px;
+  border:none;
+  border-radius:8px;
+  background:#ff7e5f;
+  color:white;
+  font-size:16px;
+  cursor:pointer;
+}
+
+/* 🎉 CONFETTI */
+.confetti {
+  position: fixed;
+  width: 10px;
+  height: 10px;
+  background: red;
+  top: -10px;
+  animation: fall linear forwards;
+}
+
+@keyframes fall {
+  to {
+    transform: translateY(100vh) rotate(360deg);
+    opacity:0;
+  }
+}
+
+@keyframes pop {
+  from { transform: scale(0.5); opacity:0; }
+  to { transform: scale(1); opacity:1; }
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="box">
+  <h1>🎉 Order Placed Successfully!</h1>
+  <p id="thankMsg"></p>
+
+  <p>🍱 Your meal is being prepared with love!</p>
+  <p>🚴 Delivery on the way 😋</p>
+
+  <button onclick="goHome()">🏠 Back to Home</button>
+</div>
+
+<script>
+
+// 👤 USER NAME
+let user = JSON.parse(localStorage.getItem("user"));
+
+if (user) {
+  document.getElementById("thankMsg").innerText =
+    "Thank you, " + user.name + "! ❤️";
+} else {
+  document.getElementById("thankMsg").innerText =
+    "Thank you for your order! ❤️";
+}
+
+// 🎉 CONFETTI FUNCTION
+function createConfetti() {
+  for (let i = 0; i < 80; i++) {
+    let confetti = document.createElement("div");
+    confetti.classList.add("confetti");
+
+    confetti.style.left = Math.random() * 100 + "vw";
+    confetti.style.backgroundColor =
+      ["#ff0", "#ff5e5e", "#5effc5", "#5e9cff"][Math.floor(Math.random()*4)];
+
+    confetti.style.animationDuration = (Math.random() * 3 + 2) + "s";
+
+    document.body.appendChild(confetti);
+
+    setTimeout(() => confetti.remove(), 5000);
+  }
+}
+
+// 🎉 BLAST AFTER LOAD
+window.onload = () => {
+  createConfetti();
+};
+
+// 🏠 GO HOME
+function goHome() {
+  window.location.href = "home.html";
+}
+
+// ⏳ AUTO REDIRECT AFTER 1 MIN (60000 ms)
+setTimeout(() => {
+  window.location.href = "home.html";
+}, 60000);
+
+</script>
+
+</body>
+</html>

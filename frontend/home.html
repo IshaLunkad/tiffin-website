@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Tiffin Dashboard</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;500;600&display=swap" rel="stylesheet">
+
+<style>
+* {
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+  font-family:'Poppins', sans-serif;
+}
+
+body {
+  background:#f4f4f4;
+}
+
+/* NAVBAR */
+.navbar {
+  background:#ff7e5f;
+  color:white;
+  padding:15px;
+  display:flex;
+  align-items:center;
+}
+
+.menu-icon {
+  font-size:24px;
+  cursor:pointer;
+  margin-right:15px;
+}
+
+/* SIDEBAR */
+.side-menu {
+  position:fixed;
+  top:0;
+  left:0;
+  width:250px;
+  height:100%;
+  background:#333;
+  padding-top:60px;
+  transform:translateX(-100%);
+  transition:transform 0.4s ease-in-out;
+}
+
+.side-menu a {
+  display:block;
+  color:white;
+  padding:15px;
+  text-decoration:none;
+  border-bottom:1px solid #555;
+}
+
+.side-menu a:hover {
+  background:#ff7e5f;
+}
+
+/* HEADER */
+.header {
+  background:#ff7e5f;
+  color:white;
+  padding:15px 20px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+}
+
+.logout-btn {
+  background:white;
+  color:#ff7e5f;
+  padding:8px 12px;
+  border:none;
+  border-radius:5px;
+  cursor:pointer;
+}
+
+/* CART ANIMATION */
+#cartBtn {
+  transition:transform 0.3s ease;
+}
+
+#cartBtn.animate {
+  transform:scale(1.2);
+}
+
+/* MENU */
+.menu {
+  display:grid;
+  grid-template-columns:repeat(auto-fit, minmax(220px, 1fr));
+  gap:20px;
+  padding:20px;
+}
+
+.card {
+  background:white;
+  border-radius:10px;
+  box-shadow:0 0 10px rgba(0,0,0,0.1);
+  display:flex;
+  flex-direction:column;
+  justify-content:space-between;
+  overflow:hidden;
+  text-align:center;
+  transition:0.3s;
+}
+
+.card:hover {
+  transform:scale(1.05);
+}
+
+.card img {
+  width:100%;
+  height:180px;
+  object-fit:cover;
+}
+
+.price {
+  color:green;
+  font-weight:bold;
+}
+
+.card h3, .card p {
+  margin:10px 0;
+}
+
+.card button {
+  margin-top:auto;
+  background:#ff7e5f;
+  color:white;
+  border:none;
+  padding:10px;
+  width:100%;
+  cursor:pointer;
+}
+</style>
+</head>
+
+<body>
+
+<!-- NAVBAR -->
+<div class="navbar">
+  <span class="menu-icon" onclick="toggleMenu(event)">☰</span>
+  <h2 id="welcomeText"></h2>
+</div>
+
+<!-- SIDEBAR -->
+<div id="sideMenu" class="side-menu">
+  <a href="profile.html">👤 My Profile</a>
+  <a href="orders.html">🧾 Order History</a>
+  <a href="subscription.html">📅 Subscription</a>
+  <a href="contact.html">📞 Contact Us</a>
+  <a href="#" onclick="logout()">🚪 Logout</a>
+</div>
+
+<!-- HEADER -->
+<div class="header">
+  <h2>🍱 Tiffin Service</h2>
+  <div>
+    <button id="cartBtn" onclick="goToCart()">
+      🛒 Cart (<span id="cartCount">0</span>)
+    </button>
+    <button class="logout-btn" onclick="logout()">Logout</button>
+  </div>
+</div>
+
+<!-- FOOD MENU -->
+<div class="menu">
+
+  <div class="card">
+    <img class="food-img" src="https://upload.wikimedia.org/wikipedia/commons/3/3a/Indian_veg_thali.jpg">
+    <h3>🍱 Veg Thali</h3>
+    <p class="price">₹100</p>
+    <button onclick="addToCart(event, 'Veg Thali', 100)">Add to Cart</button>
+  </div>
+
+  <div class="card">
+    <img class="food-img" src="https://upload.wikimedia.org/wikipedia/commons/0/0b/Dal_rice.jpg">
+    <h3>🍚 Dal Rice</h3>
+    <p class="price">₹80</p>
+    <button onclick="addToCart(event, 'Dal Rice', 80)">Add to Cart</button>
+  </div>
+
+  <div class="card">
+    <img class="food-img" src="https://upload.wikimedia.org/wikipedia/commons/3/32/Chapati_with_curry.jpg">
+    <h3>🥗 Chapati Sabzi</h3>
+    <p class="price">₹90</p>
+    <button onclick="addToCart(event, 'Chapati Sabzi', 90)">Add to Cart</button>
+  </div>
+
+</div>
+
+<script>
+
+// LOGIN CHECK
+if (!localStorage.getItem("loggedIn")) {
+  window.location.href = "login.html";
+}
+
+// WELCOME
+let user = JSON.parse(localStorage.getItem("user"));
+if (user) {
+  document.getElementById("welcomeText").innerText =
+    "Welcome, " + user.name + " 👋";
+}
+
+// ADD TO CART
+function addToCart(event, itemName, price) {
+  let cart = JSON.parse(localStorage.getItem("cart")) || [];
+  cart.push({ item: itemName, price: price });
+  localStorage.setItem("cart", JSON.stringify(cart));
+
+  let card = event.target.closest(".card");
+  let img = card.querySelector(".food-img");
+
+  flyToCart(img);
+  updateCartCount();
+  animateCart();
+}
+
+// CART
+function goToCart() {
+  window.location.href = "cart.html";
+}
+
+// LOGOUT
+function logout() {
+  localStorage.removeItem("loggedIn");
+  window.location.href = "login.html";
+}
+
+// SIDEBAR TOGGLE
+function toggleMenu(event) {
+  event.stopPropagation();
+  let menu = document.getElementById("sideMenu");
+
+  if (menu.style.transform === "translateX(0%)") {
+    menu.style.transform = "translateX(-100%)";
+  } else {
+    menu.style.transform = "translateX(0%)";
+  }
+}
+
+// PREVENT CLOSE INSIDE
+document.getElementById("sideMenu").addEventListener("click", function(e){
+  e.stopPropagation();
+});
+
+// CLICK OUTSIDE CLOSE
+document.addEventListener("click", function(e) {
+  let menu = document.getElementById("sideMenu");
+
+  if (menu.style.transform === "translateX(0%)") {
+    if (!menu.contains(e.target)) {
+      menu.style.transform = "translateX(-100%)";
+    }
+  }
+});
+
+// CART COUNT
+function updateCartCount() {
+  let cart = JSON.parse(localStorage.getItem("cart")) || [];
+  document.getElementById("cartCount").innerText = cart.length;
+}
+
+// CART ANIMATION
+function animateCart() {
+  let btn = document.getElementById("cartBtn");
+  btn.classList.add("animate");
+
+  setTimeout(() => {
+    btn.classList.remove("animate");
+  }, 300);
+}
+
+// FLY ANIMATION
+function flyToCart(img) {
+  let cart = document.getElementById("cartBtn");
+
+  let imgRect = img.getBoundingClientRect();
+  let cartRect = cart.getBoundingClientRect();
+
+  let clone = img.cloneNode(true);
+
+  clone.style.position = "fixed";
+  clone.style.left = imgRect.left + "px";
+  clone.style.top = imgRect.top + "px";
+  clone.style.width = imgRect.width + "px";
+  clone.style.height = imgRect.height + "px";
+  clone.style.transition = "all 0.8s ease";
+  clone.style.zIndex = "1000";
+
+  document.body.appendChild(clone);
+
+  setTimeout(() => {
+    clone.style.left = cartRect.left + "px";
+    clone.style.top = cartRect.top + "px";
+    clone.style.width = "30px";
+    clone.style.height = "30px";
+    clone.style.opacity = "0.5";
+  }, 10);
+
+  setTimeout(() => clone.remove(), 800);
+}
+
+// INIT
+updateCartCount();
+
+</script>
+
+</body>
+</html>

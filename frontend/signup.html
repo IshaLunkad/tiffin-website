@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Signup - Tiffin Service</title>
+
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;500;600&display=swap" rel="stylesheet">
+
+  <style>
+    * {
+      margin:0;
+      padding:0;
+      box-sizing:border-box;
+      font-family:'Poppins', sans-serif;
+    }
+
+    body {
+      height:100vh;
+      background: url('https://images.unsplash.com/photo-1504674900247-0877df9cc836') no-repeat center/cover;
+      display:flex;
+      justify-content:center;
+      align-items:center;
+    }
+
+    .overlay {
+      position:absolute;
+      width:100%;
+      height:100%;
+      background: rgba(0,0,0,0.6);
+    }
+
+    .signup-box {
+      position:relative;
+      z-index:1;
+      background: rgba(255,255,255,0.12);
+      backdrop-filter: blur(15px);
+      padding:35px;
+      border-radius:15px;
+      width:340px;
+      text-align:center;
+      color:white;
+      box-shadow:0 0 25px rgba(0,0,0,0.4);
+    }
+
+    input, textarea {
+      width:100%;
+      padding:10px;
+      margin:8px 0;
+      border:none;
+      border-radius:8px;
+      outline:none;
+    }
+
+    textarea {
+      height:60px;
+      resize:none;
+    }
+
+    button {
+      width:100%;
+      padding:12px;
+      margin-top:12px;
+      border:none;
+      border-radius:8px;
+      background: linear-gradient(45deg, #ff7e5f, #feb47b);
+      color:white;
+      cursor:pointer;
+    }
+  </style>
+</head>
+
+<body>
+
+<div class="overlay"></div>
+
+<div class="signup-box">
+
+  <h2>Create Account 🍱</h2>
+
+  <input type="text" id="name" placeholder="Full Name">
+  <input type="text" id="phone" placeholder="Phone Number">
+  <input type="email" id="email" placeholder="Email">
+  <textarea id="address" placeholder="Address"></textarea>
+  <input type="password" id="password" placeholder="Password">
+
+  <button onclick="signup()">Sign Up</button>
+
+</div>
+
+<script>
+function signup() {
+  let name = document.getElementById("name").value;
+  let phone = document.getElementById("phone").value;
+  let email = document.getElementById("email").value;
+  let address = document.getElementById("address").value;
+  let password = document.getElementById("password").value;
+
+  if (!name || !phone || !email || !address || !password) {
+    alert("Fill all fields!");
+    return;
+  }
+fetch("http://localhost:5000/signup", {
+  method: "POST",
+  headers: {
+    "Content-Type": "application/json"
+  },
+  body: JSON.stringify({
+    name,
+    phone,
+    email,
+    address,
+    password
+  })
+})
+.then(res => res.text())
+.then(data => {
+  alert(data);
+  window.location.href = "login.html";
+})
+.catch(err => {
+  console.log(err);
+  alert("Server error");
+});
+}
+</script>
+
+</body>
+</html>
